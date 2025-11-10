@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar View - AI Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="dashboard-container">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 col-md-4 sidebar">
+                <div class="sidebar-header">
+                    <h1 class="sidebar-title">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Calendar View
+                    </h1>
+                    <p class="text-muted mb-0">AI Assistant</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h6 class="fw-bold text-dark mb-3">Tác vụ nhanh</h6>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Tạo cuộc họp nhóm lúc 9h sáng mai')">
+                        <i class="fas fa-plus me-2"></i>
+                        Tạo cuộc họp
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Xem lịch trình tuần này')">
+                        <i class="fas fa-list me-2"></i>
+                        Xem lịch trình
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Nhắc nhở tôi về cuộc họp quan trọng')">
+                        <i class="fas fa-bell me-2"></i>
+                        Đặt nhắc nhở
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Tìm kiếm sự kiện trong tháng 12')">
+                        <i class="fas fa-search me-2"></i>
+                        Tìm sự kiện
+                    </button>
+                </div>
+
+                <!-- AI Suggestions -->
+                <div class="upcoming-events">
+                    <h6 class="fw-bold text-dark mb-3">Gợi ý AI</h6>
+                    <div class="suggestion-item" onclick="sendQuickMessage('Tạo lịch hẹn khám sức khỏe')">
+                        <i class="fas fa-user-md me-2 text-primary"></i>
+                        <span>Tạo lịch hẹn khám sức khỏe</span>
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('Lên kế hoạch cho tuần tới')">
+                        <i class="fas fa-calendar-week me-2 text-success"></i>
+                        <span>Lên kế hoạch tuần tới</span>
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('Kiểm tra xung đột lịch trình')">
+                        <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                        <span>Kiểm tra xung đột lịch</span>
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('Tạo nhắc nhở thanh toán hóa đơn')">
+                        <i class="fas fa-credit-card me-2 text-info"></i>
+                        <span>Nhắc nhở thanh toán</span>
+                    </div>
+                </div>
+
+                <!-- Chat History -->
+                <div class="upcoming-events">
+                    <h6 class="fw-bold text-dark mb-3">Lịch sử chat</h6>
+                    <div id="chatHistory">
+                        <div class="suggestion-item" onclick="loadChatHistory('yesterday')">
+                            <i class="fas fa-history me-2 text-muted"></i>
+                            <span>Hôm qua</span>
+                        </div>
+                        <div class="suggestion-item" onclick="loadChatHistory('last-week')">
+                            <i class="fas fa-calendar me-2 text-muted"></i>
+                            <span>Tuần trước</span>
+                        </div>
+                        <div class="suggestion-item" onclick="clearChatHistory()">
+                            <i class="fas fa-trash me-2 text-danger"></i>
+                            <span>Xóa lịch sử</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <div class="mt-4">
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-home me-2"></i>
+                            Trang chủ
+                        </a>
+                        <a class="nav-link" href="/events">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            Sự kiện
+                        </a>
+                        <a class="nav-link active" href="/chatbot">
+                            <i class="fas fa-robot me-2"></i>
+                            AI Assistant
+                        </a>
+                        <a class="nav-link" href="/settings">
+                            <i class="fas fa-cog me-2"></i>
+                            Cài đặt
+                        </a>
+                        <a class="nav-link" href="/login">
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            Đăng xuất
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-md-8">
+                <div class="main-calendar">
+                    <!-- Chat Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h4 class="fw-bold mb-0">
+                                <i class="fas fa-robot me-2 text-primary"></i>
+                                AI Assistant
+                            </h4>
+                            <p class="text-muted mb-0">Tôi có thể giúp bạn quản lý lịch trình và sự kiện</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="clearChat()">
+                                <i class="fas fa-trash me-1"></i>
+                                Xóa chat
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="exportChat()">
+                                <i class="fas fa-download me-1"></i>
+                                Xuất chat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chat Container -->
+                    <div class="chat-container">
+                        <!-- Chat Header -->
+                        <div class="chat-header">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar me-3">
+                                    <i class="fas fa-robot fa-2x"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0">AI Assistant</h6>
+                                    <small class="opacity-75">Đang hoạt động</small>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <div class="status-indicator me-2"></div>
+                                <small>Trực tuyến</small>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages -->
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Welcome Message -->
+                            <div class="message bot">
+                                <div class="message-content">
+                                    <div class="d-flex align-items-start">
+                                        <div class="avatar me-2">
+                                            <i class="fas fa-robot"></i>
+                                        </div>
+                                        <div>
+                                            <div class="message-text">
+                                                <strong>Chào bạn! 👋</strong><br>
+                                                Tôi là AI Assistant của Calendar View. Tôi có thể giúp bạn:
+                                                <ul class="mt-2 mb-0">
+                                                    <li>Tạo và quản lý sự kiện</li>
+                                                    <li>Xem lịch trình và tìm kiếm</li>
+                                                    <li>Đặt nhắc nhở và thông báo</li>
+                                                    <li>Phân tích và tối ưu hóa thời gian</li>
+                                                </ul>
+                                                Hãy thử hỏi tôi điều gì đó!
+                                            </div>
+                                            <div class="message-time">Vừa xong</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Input -->
+                        <div class="chat-input">
+                            <div class="input-group">
+                                <input type="text" class="chat-input-field" id="messageInput" 
+                                       placeholder="Nhập tin nhắn của bạn..." 
+                                       onkeypress="handleKeyPress(event)">
+                                <button class="send-btn" onclick="sendMessage()">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-lightbulb me-1"></i>
+                                    Thử: "Tạo cuộc họp nhóm lúc 2h chiều mai"
+                                </small>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="sendQuickMessage('Tạo sự kiện')">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="sendQuickMessage('Xem lịch hôm nay')">
+                                        <i class="fas fa-calendar-day"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="sendQuickMessage('Tìm sự kiện')">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Typing Indicator -->
+    <div id="typingIndicator" class="typing-indicator" style="display: none;">
+        <div class="message bot">
+            <div class="message-content">
+                <div class="d-flex align-items-center">
+                    <div class="avatar me-2">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/chatbot.js}"></script>
+</body>
+</html>

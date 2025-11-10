@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar View - Quản lý sự kiện</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="dashboard-container">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 col-md-4 sidebar">
+                <div class="sidebar-header">
+                    <h1 class="sidebar-title">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Calendar View
+                    </h1>
+                    <p class="text-muted mb-0">Quản lý sự kiện</p>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h6 class="fw-bold text-dark mb-3">Tác vụ nhanh</h6>
+                    <button class="quick-action-btn" onclick="openCreateEventModal()">
+                        <i class="fas fa-plus me-2"></i>
+                        Tạo sự kiện mới
+                    </button>
+                    <button class="quick-action-btn" onclick="filterEvents('today')">
+                        <i class="fas fa-calendar-day me-2"></i>
+                        Hôm nay
+                    </button>
+                    <button class="quick-action-btn" onclick="filterEvents('week')">
+                        <i class="fas fa-calendar-week me-2"></i>
+                        Tuần này
+                    </button>
+                    <button class="quick-action-btn" onclick="filterEvents('month')">
+                        <i class="fas fa-calendar me-2"></i>
+                        Tháng này
+                    </button>
+                </div>
+
+                <!-- Filter Options -->
+                <div class="upcoming-events">
+                    <h6 class="fw-bold text-dark mb-3">Bộ lọc</h6>
+                    <div class="mb-3">
+                        <label class="form-label small">Tìm kiếm</label>
+                        <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="Tìm sự kiện...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Loại sự kiện</label>
+                        <select class="form-control form-control-sm" id="eventTypeFilter">
+                            <option value="">Tất cả</option>
+                            <option value="meeting">Cuộc họp</option>
+                            <option value="appointment">Lịch hẹn</option>
+                            <option value="reminder">Nhắc nhở</option>
+                            <option value="deadline">Hạn chót</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Màu sắc</label>
+                        <div class="d-flex flex-wrap gap-1">
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterByColor('all')">Tất cả</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterByColor('#4f46e5')" style="background-color: #4f46e5; color: white;">Xanh</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterByColor('#10b981')" style="background-color: #10b981; color: white;">Lá</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterByColor('#f59e0b')" style="background-color: #f59e0b; color: white;">Vàng</button>
+                            <button class="btn btn-sm btn-outline-primary" onclick="filterByColor('#ef4444')" style="background-color: #ef4444; color: white;">Đỏ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Menu -->
+                <div class="mt-4">
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-home me-2"></i>
+                            Trang chủ
+                        </a>
+                        <a class="nav-link active" href="/events">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            Sự kiện
+                        </a>
+                        <a class="nav-link" href="/chatbot">
+                            <i class="fas fa-robot me-2"></i>
+                            AI Assistant
+                        </a>
+                        <a class="nav-link" href="/settings">
+                            <i class="fas fa-cog me-2"></i>
+                            Cài đặt
+                        </a>
+                        <a class="nav-link" href="/login">
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            Đăng xuất
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-md-8">
+                <div class="main-calendar">
+                    <!-- Events Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0">Quản lý sự kiện</h4>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="exportEvents()">
+                                <i class="fas fa-download me-1"></i>
+                                Xuất file
+                            </button>
+                            <button class="btn btn-primary" onclick="openCreateEventModal()">
+                                <i class="fas fa-plus me-1"></i>
+                                Tạo sự kiện
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Events List -->
+                    <div id="eventsList">
+                        <!-- Sample Events -->
+                        <div class="event-card" data-event-id="1" data-color="#4f46e5" data-type="meeting">
+                            <div class="event-card-header">
+                                <div class="event-title">
+                                    <i class="fas fa-users me-2"></i>
+                                    Họp nhóm dự án
+                                </div>
+                                <div class="event-actions">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editEvent(1)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteEvent(1)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="event-card-body">
+                                <div class="event-details">
+                                    <div class="event-time">
+                                        <i class="fas fa-clock me-1"></i>
+                                        09:00 - 10:00, 15/12/2024
+                                    </div>
+                                    <div class="event-location">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        Phòng họp A
+                                    </div>
+                                    <div class="event-description">
+                                        Thảo luận về tiến độ dự án và kế hoạch tuần tới
+                                    </div>
+                                </div>
+                                <div class="event-tags">
+                                    <span class="badge bg-primary">Cuộc họp</span>
+                                    <span class="badge bg-secondary">Quan trọng</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="event-card" data-event-id="2" data-color="#10b981" data-type="appointment">
+                            <div class="event-card-header">
+                                <div class="event-title">
+                                    <i class="fas fa-user-md me-2"></i>
+                                    Khám sức khỏe định kỳ
+                                </div>
+                                <div class="event-actions">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editEvent(2)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteEvent(2)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="event-card-body">
+                                <div class="event-details">
+                                    <div class="event-time">
+                                        <i class="fas fa-clock me-1"></i>
+                                        14:00 - 15:30, 18/12/2024
+                                    </div>
+                                    <div class="event-location">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        Bệnh viện ABC
+                                    </div>
+                                    <div class="event-description">
+                                        Khám sức khỏe định kỳ 6 tháng một lần
+                                    </div>
+                                </div>
+                                <div class="event-tags">
+                                    <span class="badge bg-success">Lịch hẹn</span>
+                                    <span class="badge bg-info">Sức khỏe</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="event-card" data-event-id="3" data-color="#f59e0b" data-type="deadline">
+                            <div class="event-card-header">
+                                <div class="event-title">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Nộp báo cáo cuối kỳ
+                                </div>
+                                <div class="event-actions">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editEvent(3)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteEvent(3)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="event-card-body">
+                                <div class="event-details">
+                                    <div class="event-time">
+                                        <i class="fas fa-clock me-1"></i>
+                                        23:59, 20/12/2024
+                                    </div>
+                                    <div class="event-location">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        Online
+                                    </div>
+                                    <div class="event-description">
+                                        Hạn chót nộp báo cáo tiến độ dự án
+                                    </div>
+                                </div>
+                                <div class="event-tags">
+                                    <span class="badge bg-warning">Hạn chót</span>
+                                    <span class="badge bg-danger">Khẩn cấp</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="event-card" data-event-id="4" data-color="#ef4444" data-type="reminder">
+                            <div class="event-card-header">
+                                <div class="event-title">
+                                    <i class="fas fa-bell me-2"></i>
+                                    Nhắc nhở thanh toán hóa đơn
+                                </div>
+                                <div class="event-actions">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="editEvent(4)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteEvent(4)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="event-card-body">
+                                <div class="event-details">
+                                    <div class="event-time">
+                                        <i class="fas fa-clock me-1"></i>
+                                        08:00, 22/12/2024
+                                    </div>
+                                    <div class="event-location">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        Ngân hàng
+                                    </div>
+                                    <div class="event-description">
+                                        Thanh toán hóa đơn điện nước tháng 12
+                                    </div>
+                                </div>
+                                <div class="event-tags">
+                                    <span class="badge bg-danger">Nhắc nhở</span>
+                                    <span class="badge bg-secondary">Tài chính</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="text-center py-5" style="display: none;">
+                        <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Không có sự kiện nào</h5>
+                        <p class="text-muted">Hãy tạo sự kiện đầu tiên của bạn!</p>
+                        <button class="btn btn-primary" onclick="openCreateEventModal()">
+                            <i class="fas fa-plus me-1"></i>
+                            Tạo sự kiện
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Event Modal -->
+    <div class="modal fade" id="eventModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">
+                        <i class="fas fa-plus me-2"></i>
+                        Tạo sự kiện mới
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="eventForm">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="eventTitle" class="form-label">Tiêu đề sự kiện *</label>
+                                    <input type="text" class="form-control" id="eventTitle" placeholder="Nhập tiêu đề sự kiện" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="eventDescription" class="form-label">Mô tả</label>
+                                    <textarea class="form-control" id="eventDescription" rows="3" placeholder="Nhập mô tả sự kiện"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="eventLocation" class="form-label">Địa điểm</label>
+                                    <input type="text" class="form-control" id="eventLocation" placeholder="Nhập địa điểm">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label for="eventType" class="form-label">Loại sự kiện</label>
+                                    <select class="form-control" id="eventType">
+                                        <option value="meeting">Cuộc họp</option>
+                                        <option value="appointment">Lịch hẹn</option>
+                                        <option value="reminder">Nhắc nhở</option>
+                                        <option value="deadline">Hạn chót</option>
+                                        <option value="other">Khác</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="eventColor" class="form-label">Màu sắc</label>
+                                    <select class="form-control" id="eventColor">
+                                        <option value="#4f46e5">Xanh dương</option>
+                                        <option value="#10b981">Xanh lá</option>
+                                        <option value="#f59e0b">Vàng</option>
+                                        <option value="#ef4444">Đỏ</option>
+                                        <option value="#8b5cf6">Tím</option>
+                                        <option value="#06b6d4">Xanh cyan</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="eventPriority" class="form-label">Độ ưu tiên</label>
+                                    <select class="form-control" id="eventPriority">
+                                        <option value="low">Thấp</option>
+                                        <option value="medium">Trung bình</option>
+                                        <option value="high">Cao</option>
+                                        <option value="urgent">Khẩn cấp</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="eventStartDate" class="form-label">Ngày bắt đầu *</label>
+                                    <input type="date" class="form-control" id="eventStartDate" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="eventStartTime" class="form-label">Giờ bắt đầu *</label>
+                                    <input type="time" class="form-control" id="eventStartTime" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="eventEndDate" class="form-label">Ngày kết thúc *</label>
+                                    <input type="date" class="form-control" id="eventEndDate" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="eventEndTime" class="form-label">Giờ kết thúc *</label>
+                                    <input type="time" class="form-control" id="eventEndTime" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nhắc nhở</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="reminderEnabled">
+                                        <label class="form-check-label" for="reminderEnabled">
+                                            Bật nhắc nhở
+                                        </label>
+                                    </div>
+                                    <select class="form-control mt-2" id="reminderTime" disabled>
+                                        <option value="5">5 phút trước</option>
+                                        <option value="15">15 phút trước</option>
+                                        <option value="30">30 phút trước</option>
+                                        <option value="60">1 giờ trước</option>
+                                        <option value="1440">1 ngày trước</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Lặp lại</label>
+                                    <select class="form-control" id="eventRepeat">
+                                        <option value="none">Không lặp lại</option>
+                                        <option value="daily">Hàng ngày</option>
+                                        <option value="weekly">Hàng tuần</option>
+                                        <option value="monthly">Hàng tháng</option>
+                                        <option value="yearly">Hàng năm</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-danger" id="deleteBtn" onclick="confirmDelete()" style="display: none;">
+                        <i class="fas fa-trash me-1"></i>
+                        Xóa
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="saveEvent()">
+                        <i class="fas fa-save me-1"></i>
+                        Lưu sự kiện
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/events.js}"></script>
+</body>
+</html>

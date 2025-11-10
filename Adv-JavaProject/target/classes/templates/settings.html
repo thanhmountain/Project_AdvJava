@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendar View - Cài đặt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="dashboard-container">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 col-md-4 sidebar">
+                <div class="sidebar-header">
+                    <h1 class="sidebar-title">
+                        <i class="fas fa-calendar-alt me-2"></i>
+                        Calendar View
+                    </h1>
+                    <p class="text-muted mb-0">Cài đặt hệ thống</p>
+                </div>
+
+                <!-- Settings Navigation -->
+                <div class="quick-actions">
+                    <h6 class="fw-bold text-dark mb-3">Cài đặt</h6>
+                    <button class="quick-action-btn active" onclick="showSettingsSection('account')">
+                        <i class="fas fa-user me-2"></i>
+                        Tài khoản
+                    </button>
+                    <button class="quick-action-btn" onclick="showSettingsSection('notifications')">
+                        <i class="fas fa-bell me-2"></i>
+                        Thông báo
+                    </button>
+                    <button class="quick-action-btn" onclick="showSettingsSection('calendar')">
+                        <i class="fas fa-calendar me-2"></i>
+                        Lịch
+                    </button>
+                    <button class="quick-action-btn" onclick="showSettingsSection('privacy')">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Bảo mật
+                    </button>
+                    <button class="quick-action-btn" onclick="showSettingsSection('about')">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Giới thiệu
+                    </button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="upcoming-events">
+                    <h6 class="fw-bold text-dark mb-3">Tác vụ nhanh</h6>
+                    <button class="quick-action-btn" onclick="exportData()">
+                        <i class="fas fa-download me-2"></i>
+                        Xuất dữ liệu
+                    </button>
+                    <button class="quick-action-btn" onclick="importData()">
+                        <i class="fas fa-upload me-2"></i>
+                        Nhập dữ liệu
+                    </button>
+                    <button class="quick-action-btn" onclick="resetSettings()">
+                        <i class="fas fa-undo me-2"></i>
+                        Đặt lại cài đặt
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <div class="mt-4">
+                    <nav class="nav flex-column">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-home me-2"></i>
+                            Trang chủ
+                        </a>
+                        <a class="nav-link" href="/events">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            Sự kiện
+                        </a>
+                        <a class="nav-link" href="/chatbot">
+                            <i class="fas fa-robot me-2"></i>
+                            AI Assistant
+                        </a>
+                        <a class="nav-link active" href="/settings">
+                            <i class="fas fa-cog me-2"></i>
+                            Cài đặt
+                        </a>
+                        <a class="nav-link" href="/login">
+                            <i class="fas fa-sign-out-alt me-2"></i>
+                            Đăng xuất
+                        </a>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9 col-md-8">
+                <div class="main-calendar">
+                    <!-- Settings Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold mb-0">Cài đặt hệ thống</h4>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="saveAllSettings()">
+                                <i class="fas fa-save me-1"></i>
+                                Lưu tất cả
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Account Settings -->
+                    <div id="accountSettings" class="settings-section">
+                        <div class="settings-container">
+                            <h5 class="section-title">
+                                <i class="fas fa-user me-2"></i>
+                                Quản lý tài khoản
+                            </h5>
+                            
+                            <!-- Profile Information -->
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Thông tin cá nhân</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Họ và tên</label>
+                                            <input type="text" class="form-control" value="Nguyễn Văn A" id="fullName">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Email</label>
+                                            <input type="email" class="form-control" value="nguyenvana@example.com" id="email">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Số điện thoại</label>
+                                            <input type="tel" class="form-control" value="0123456789" id="phone">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Múi giờ</label>
+                                            <select class="form-control" id="timezone">
+                                                <option value="Asia/Ho_Chi_Minh" selected>Asia/Ho_Chi_Minh (GMT+7)</option>
+                                                <option value="UTC">UTC (GMT+0)</option>
+                                                <option value="America/New_York">America/New_York (GMT-5)</option>
+                                                <option value="Europe/London">Europe/London (GMT+0)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Account Connections -->
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Kết nối tài khoản</h6>
+                                
+                                <!-- Google Account -->
+                                <div class="connection-card connected">
+                                    <div class="connection-header">
+                                        <div class="connection-info">
+                                            <div class="connection-icon google">
+                                                <i class="fab fa-google"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">Google Calendar</h6>
+                                                <small class="text-muted">nguyenvana@gmail.com</small>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-success">Đã kết nối</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-muted small mb-2">Đồng bộ lịch với Google Calendar</p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="syncGoogleCalendar()">
+                                            <i class="fas fa-sync me-1"></i>
+                                            Đồng bộ ngay
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="disconnectGoogle()">
+                                            <i class="fas fa-unlink me-1"></i>
+                                            Ngắt kết nối
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Microsoft Account -->
+                                <div class="connection-card">
+                                    <div class="connection-header">
+                                        <div class="connection-info">
+                                            <div class="connection-icon microsoft">
+                                                <i class="fab fa-microsoft"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">Microsoft Outlook</h6>
+                                                <small class="text-muted">Chưa kết nối</small>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-secondary">Chưa kết nối</span>
+                                        </div>
+                                    </div>
+                                    <p class="text-muted small mb-2">Đồng bộ lịch với Microsoft Outlook</p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-primary" onclick="connectMicrosoft()">
+                                            <i class="fab fa-microsoft me-1"></i>
+                                            Kết nối Microsoft
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notifications Settings -->
+                    <div id="notificationsSettings" class="settings-section" style="display: none;">
+                        <div class="settings-container">
+                            <h5 class="section-title">
+                                <i class="fas fa-bell me-2"></i>
+                                Cài đặt thông báo
+                            </h5>
+                            
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Thông báo sự kiện</h6>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                    <label class="form-check-label" for="emailNotifications">
+                                        Gửi thông báo qua email
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="pushNotifications" checked>
+                                    <label class="form-check-label" for="pushNotifications">
+                                        Thông báo đẩy (Push notifications)
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="smsNotifications">
+                                    <label class="form-check-label" for="smsNotifications">
+                                        Gửi thông báo qua SMS
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Thời gian nhắc nhở</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Nhắc nhở trước sự kiện</label>
+                                            <select class="form-control" id="reminderTime">
+                                                <option value="5">5 phút trước</option>
+                                                <option value="15" selected>15 phút trước</option>
+                                                <option value="30">30 phút trước</option>
+                                                <option value="60">1 giờ trước</option>
+                                                <option value="1440">1 ngày trước</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Thời gian nhắc nhở mặc định</label>
+                                            <select class="form-control" id="defaultReminderTime">
+                                                <option value="15" selected>15 phút</option>
+                                                <option value="30">30 phút</option>
+                                                <option value="60">1 giờ</option>
+                                                <option value="120">2 giờ</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Loại thông báo</h6>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="eventReminders" checked>
+                                    <label class="form-check-label" for="eventReminders">
+                                        Nhắc nhở sự kiện
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="deadlineReminders" checked>
+                                    <label class="form-check-label" for="deadlineReminders">
+                                        Nhắc nhở hạn chót
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="meetingReminders" checked>
+                                    <label class="form-check-label" for="meetingReminders">
+                                        Nhắc nhở cuộc họp
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="systemUpdates">
+                                    <label class="form-check-label" for="systemUpdates">
+                                        Cập nhật hệ thống
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calendar Settings -->
+                    <div id="calendarSettings" class="settings-section" style="display: none;">
+                        <div class="settings-container">
+                            <h5 class="section-title">
+                                <i class="fas fa-calendar me-2"></i>
+                                Cài đặt lịch
+                            </h5>
+                            
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Hiển thị lịch</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Chế độ xem mặc định</label>
+                                            <select class="form-control" id="defaultView">
+                                                <option value="month" selected>Tháng</option>
+                                                <option value="week">Tuần</option>
+                                                <option value="day">Ngày</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Ngày bắt đầu tuần</label>
+                                            <select class="form-control" id="weekStartDay">
+                                                <option value="0">Chủ nhật</option>
+                                                <option value="1" selected>Thứ hai</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Giờ bắt đầu ngày</label>
+                                            <input type="time" class="form-control" value="08:00" id="dayStartTime">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Giờ kết thúc ngày</label>
+                                            <input type="time" class="form-control" value="18:00" id="dayEndTime">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Màu sắc và giao diện</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Chủ đề</label>
+                                            <select class="form-control" id="theme">
+                                                <option value="light" selected>Sáng</option>
+                                                <option value="dark">Tối</option>
+                                                <option value="auto">Tự động</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Màu chủ đạo</label>
+                                            <select class="form-control" id="primaryColor">
+                                                <option value="#4f46e5" selected>Xanh dương</option>
+                                                <option value="#10b981">Xanh lá</option>
+                                                <option value="#f59e0b">Vàng</option>
+                                                <option value="#ef4444">Đỏ</option>
+                                                <option value="#8b5cf6">Tím</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy Settings -->
+                    <div id="privacySettings" class="settings-section" style="display: none;">
+                        <div class="settings-container">
+                            <h5 class="section-title">
+                                <i class="fas fa-shield-alt me-2"></i>
+                                Bảo mật và quyền riêng tư
+                            </h5>
+                            
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Bảo mật tài khoản</h6>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="twoFactorAuth">
+                                    <label class="form-check-label" for="twoFactorAuth">
+                                        Xác thực hai yếu tố (2FA)
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="loginAlerts" checked>
+                                    <label class="form-check-label" for="loginAlerts">
+                                        Cảnh báo đăng nhập bất thường
+                                    </label>
+                                </div>
+                                <button class="btn btn-outline-primary" onclick="changePassword()">
+                                    <i class="fas fa-key me-1"></i>
+                                    Đổi mật khẩu
+                                </button>
+                            </div>
+
+                            <div class="settings-section">
+                                <h6 class="fw-bold mb-3">Quyền riêng tư</h6>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="dataSharing" checked>
+                                    <label class="form-check-label" for="dataSharing">
+                                        Chia sẻ dữ liệu để cải thiện dịch vụ
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="analytics" checked>
+                                    <label class="form-check-label" for="analytics">
+                                        Thu thập dữ liệu phân tích
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="marketingEmails">
+                                    <label class="form-check-label" for="marketingEmails">
+                                        Nhận email marketing
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About Settings -->
+                    <div id="aboutSettings" class="settings-section" style="display: none;">
+                        <div class="settings-container">
+                            <h5 class="section-title">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Giới thiệu ứng dụng
+                            </h5>
+                            
+                            <div class="settings-section">
+                                <div class="text-center mb-4">
+                                    <i class="fas fa-calendar-alt fa-4x text-primary mb-3"></i>
+                                    <h4>Calendar View</h4>
+                                    <p class="text-muted">Phiên bản 1.0.0</p>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold mb-3">Thông tin ứng dụng</h6>
+                                        <ul class="list-unstyled">
+                                            <li><strong>Phiên bản:</strong> 1.0.0</li>
+                                            <li><strong>Ngày phát hành:</strong> 15/12/2024</li>
+                                            <li><strong>Nhà phát triển:</strong> Calendar View Team</li>
+                                            <li><strong>Giấy phép:</strong> MIT License</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold mb-3">Tính năng chính</h6>
+                                        <ul class="list-unstyled">
+                                            <li>✓ Quản lý sự kiện thông minh</li>
+                                            <li>✓ AI Assistant tích hợp</li>
+                                            <li>✓ Đồng bộ đa nền tảng</li>
+                                            <li>✓ Giao diện hiện đại</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div class="settings-section">
+                                    <h6 class="fw-bold mb-3">Liên hệ hỗ trợ</h6>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <p><i class="fas fa-envelope me-2"></i> support@calendarview.com</p>
+                                            <p><i class="fas fa-phone me-2"></i> +84 123 456 789</p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p><i class="fas fa-globe me-2"></i> www.calendarview.com</p>
+                                            <p><i class="fas fa-map-marker-alt me-2"></i> Hà Nội, Việt Nam</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/settings.js}"></script>
+</body>
+</html>
